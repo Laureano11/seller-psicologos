@@ -12,6 +12,7 @@ import {
 import type { CalendarService, MailService } from '../agenda/google.js';
 import { formatSlot, proposeSlots } from '../agenda/slots.js';
 import { VendedorDecision, buildSystemPrompt, buildTextPrompt, prospectCard } from './decision.js';
+import { rellenar } from '../../agentes.js';
 import { loadKnowledge } from './knowledge.js';
 
 export interface VendedorDeps {
@@ -54,15 +55,14 @@ export function createVendedor(deps: VendedorDeps) {
   async function startConversation(prospectId: number, now: Date): Promise<boolean> {
     const p = await getProspect(db, prospectId);
     if (!p || p.status !== 'encontrado' || p.handedOff || (p.waId && (await isOptedOut(db, p.waId)))) return false;
-    const k = await loadKnowledge(db);
+    const k = await loadKnowledge(db, config.agentesDir);
     const variant = await pickOpenerVariant();
     const text = await llm.text({
       agent: 'vendedor',
-      system: `Sos ${config.ownerName} y escribís el primer mensaje de WhatsApp a un psicólogo para venderle un CRM.\n\nESTILO:\n${k.estilo}`,
-      messages: [{
-        role: 'user',
-        content: `Ficha del prospecto:\n${prospectCard(p)}\n\nPlantilla de apertura (adaptala a la persona, manteniendo la idea):\n${variant.template}\n\nEscribí solo el mensaje.`,
-      }],
+      system: rellenar(k.prompts.aperturaPrompt, {
+        ownerName: config.ownerName, estilo: k.estilo, ficha: prospectCard(p), plantilla: variant.template,
+      }),
+      messages: [{ role: 'user', content: 'Escribí solo el mensaje.' }],
     });
     if (!text.trim()) return false;
     await say(prospectId, text);
@@ -90,7 +90,7 @@ export function createVendedor(deps: VendedorDeps) {
 
     let d: VendedorDecision;
     try {
-      const k = await loadKnowledge(db);
+      const k = await loadKnowledge(db, config.agentesDir);
       d = await llm.object({
         agent: 'vendedor',
         system: buildSystemPrompt(k, p, config.ownerName, { now, tz: config.tz }),
@@ -211,13 +211,13 @@ export function createVendedor(deps: VendedorDeps) {
     let text = '';
     try {
       if (p) {
-        const k = await loadKnowledge(db);
+        const k = await loadKnowledge(db, config.agentesDir);
         text = await llm.text({
           agent: 'vendedor',
           system: buildTextPrompt(k, p, config.ownerName),
           messages: [
             ...(await history(p.id)),
-            { role: 'user', content: `[Instrucción interna] ${config.ownerName} respondió tu consulta "${esc.question}": "${answer}". Redactá la respuesta para el prospecto, en el estilo de ${config.ownerName}. Solo el mensaje.` },
+            { role: 'user', content: rellenar(k.prompts.respuestaLauri, { ownerName: config.ownerName, pregunta: esc.question, respuesta: answer }) },
           ],
         });
       }
@@ -241,13 +241,13 @@ export function createVendedor(deps: VendedorDeps) {
         if (elapsed < config.followupDays * DAY_MS) continue;
         let text: string;
         try {
-          const k = await loadKnowledge(db);
+          const k = await loadKnowledge(db, config.agentesDir);
           text = await llm.text({
             agent: 'vendedor',
             system: buildTextPrompt(k, p, config.ownerName),
             messages: [
               ...(await history(p.id)),
-              { role: 'user', content: '[Instrucción interna] No respondió. Escribí un seguimiento muy breve, amable y sin presionar. Solo el mensaje.' },
+              { role: 'user', content: k.prompts.seguimiento },
             ],
           });
         } catch (e) {

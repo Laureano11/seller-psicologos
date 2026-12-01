@@ -64,7 +64,7 @@ export async function runWeeklyAnalysis(deps: { db: Db; llm: Llm; config: Config
       if (n >= min) {
         const objections = await objectionCounts(db, new Date(now.getTime() - 30 * DAY));
         const current = (await listVariants(db, 'activa'))[0]?.template ?? '';
-        const kn = await loadKnowledge(db);
+        const kn = await loadKnowledge(db, config.agentesDir);
         const out = await llm.object({
           agent: 'analista',
           system:
@@ -96,7 +96,7 @@ export async function runWeeklyAnalysis(deps: { db: Db; llm: Llm; config: Config
       ))[0].n;
       if (n >= min) {
         const objections = await objectionCounts(db, since);
-        const kn = await loadKnowledge(db);
+        const kn = await loadKnowledge(db, config.agentesDir);
         const out = await llm.object({
           agent: 'analista',
           system:

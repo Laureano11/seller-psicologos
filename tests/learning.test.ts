@@ -6,8 +6,11 @@ import { compareVariants, variantStats, objectionCounts } from '../src/learning/
 import { runWeeklyAnalysis } from '../src/learning/analysis.js';
 import { approveProposal, rejectProposal } from '../src/learning/proposals.js';
 import type { Config } from '../src/config.js';
+import { copiaAgentes } from './helpers/agentes.js';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const config = { abMinPerVariant: 30 } as Config;
+const config = { abMinPerVariant: 30, agentesDir: copiaAgentes() } as Config;
 const NOW = new Date();
 let db: Db;
 let calls: number;
@@ -33,6 +36,8 @@ beforeEach(async () => {
   db = await createMemoryDb();
   await migrate(db);
   await repo.addManualVersion(db, 'ventas', 'MANUAL VIEJO', 'archivo');
+  // el manual real menciona "manual de ventas" y confundiría al LLM falso, que distingue por ese texto
+  writeFileSync(join(config.agentesDir, 'vendedor', 'manual-ventas.md'), 'MANUAL VIEJO');
   calls = 0;
 });
 

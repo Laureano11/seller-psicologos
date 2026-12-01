@@ -9,6 +9,9 @@ import type { VendedorDecision } from '../src/agents/vendedor/decision.js';
 import type { CalendarService, MailService } from '../src/agents/agenda/google.js';
 import { parseWindow } from '../src/time.js';
 import type { Config } from '../src/config.js';
+import { copiaAgentes } from './helpers/agentes.js';
+import { writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 
 const OWNER = '5491100000000';
 const config = {
@@ -39,6 +42,7 @@ const toProspect = async () => (await outbox()).filter((o) => o.kind === 'prospe
 const toSelf = async () => (await outbox()).filter((o) => o.kind === 'self');
 
 beforeEach(async () => {
+  config.agentesDir = copiaAgentes();
   db = await createMemoryDb();
   await migrate(db);
   gw = new WaGateway(db, createFakeTransport(), config);
@@ -309,5 +313,58 @@ describe('runFollowups', () => {
     expect(await make(createFakeLlm(() => 'x')).runFollowups(NOW)).toBe(0);
     expect(await outbox()).toHaveLength(0);
     expect((await repo.getProspect(db, p.id))?.status).toBe('sin_respuesta');
+  });
+});
+
+describe('instrucciones desde agentes/vendedor', () => {
+  const vendedorFile = (f: string) => join(config.agentesDir, 'vendedor', f);
+  const conMensaje = async () => {
+    const p = await prospect();
+    await repo.addMessage(db, { prospectId: p.id, direction: 'in', author: 'prospect', body: 'hola' });
+    return p;
+  };
+
+  it('el prompt de conversación sale del archivo', async () => {
+    const p = await conMensaje();
+    writeFileSync(vendedorFile('conversacion.md'), 'OBJ {ownerName} {estilo}');
+    writeFileSync(vendedorFile('estilo.md'), 'ESTILO-X');
+    let system = '';
+    await make(createFakeLlm((a) => { system = a.system; return decision({}); })).handleInbound(p.id, NOW);
+    expect(system).toBe('OBJ Lauri ESTILO-X');
+  });
+
+  it('un cambio en el archivo rige en la siguiente respuesta sin reiniciar', async () => {
+    const p = await conMensaje();
+    const systems: string[] = [];
+    const v = make(createFakeLlm((a) => { systems.push(a.system); return decision({}); }));
+    await v.handleInbound(p.id, NOW);
+    writeFileSync(vendedorFile('estilo.md'), 'ESTILO-NUEVO-123');
+    await v.handleInbound(p.id, NOW);
+    expect(systems[0]).not.toContain('ESTILO-NUEVO-123');
+    expect(systems[1]).toContain('ESTILO-NUEVO-123');
+  });
+
+  it('el prompt por defecto busca la prueba gratis', async () => {
+    const p = await conMensaje();
+    let system = '';
+    await make(createFakeLlm((a) => { system = a.system; return decision({}); })).handleInbound(p.id, NOW);
+    expect(system).toContain('conseguir que la persona empiece la prueba gratis');
+    expect(system).not.toContain('Tu objetivo es vender');
+  });
+
+  it('la respuesta de Lauri con llaves se inserta literal', async () => {
+    const p = await prospect({ needsAttention: 'pregunta' });
+    const id = await repo.createEscalation(db, p.id, '¿Cuánto sale?');
+    let last = '';
+    await make(createFakeLlm((a) => { last = a.messages[a.messages.length - 1].content; return 'ok'; })).answerEscalation(id, 'usá {estilo}');
+    expect(last).toContain('"usá {estilo}"');
+  });
+
+  it('si falta conversacion.md falla con la ruta', async () => {
+    const p = await conMensaje();
+    rmSync(vendedorFile('conversacion.md'));
+    await expect(make(fakeObj(decision({ message: 'Hola!' }))).handleInbound(p.id, NOW))
+      .rejects.toThrow('agentes/vendedor/conversacion.md');
+    expect(await outbox()).toHaveLength(0);
   });
 });
