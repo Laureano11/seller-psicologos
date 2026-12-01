@@ -1,6 +1,6 @@
 # Una carpeta por agente, editable desde el hub
 
-Estado: borrador para aprobar · 2026-12-01
+Estado: aprobado · 2026-12-01
 
 ## Intención
 
@@ -17,7 +17,7 @@ Lauri quiere el sistema **bien modulado**: cada agente en su propia carpeta con 
 ## No objetivos
 
 - Pantalla de historial, comparación de versiones o "volver a una versión" (después).
-- Cambiar el contenido de las instrucciones: los textos se mueven tal cual. Los 8 cambios de la prueba gratis (Business.MD §7) son otro trabajo.
+- Cambiar el contenido de las instrucciones: los textos se mueven tal cual, **con una sola excepción** pedida por Lauri: el objetivo del Vendedor pasa de "vender" a **"conseguir la prueba gratis"** (ver abajo). El resto de los 8 cambios de la prueba gratis (Business.MD §7: `enviar_prueba`, `en_prueba`, check-in, traspaso, etc.) es otro trabajo.
 - Sincronizar `agentes/buscador/` con la Mac (se documenta con `rsync`, sin código).
 - Validar que un prompt editado "esté bien escrito".
 
@@ -82,7 +82,11 @@ Los prompts que hoy se arman en el código pasan a ser texto con variables entre
 - **Buscador:** lee `agentes/buscador/instrucciones.md` y `consultas.md`. Se mantienen sus respaldos actuales en el código por si falta el archivo.
 - Si falta un archivo obligatorio del Vendedor o del Analista, el agente falla con un error claro que nombra el archivo (no inventa un prompt).
 
-### La apertura (decisión de Claude, a revisar)
+### Objetivo del Vendedor
+
+En los prompts del Vendedor (`conversacion.md`, `mensaje-libre.md`, `apertura-prompt.md`) el objetivo deja de ser vender: "Tu objetivo es vender; la reunión es opcional…" pasa a "Tu objetivo es conseguir que la persona empiece la prueba gratis de PsycoPy; la reunión es opcional, solo si la persona la quiere.", y "para venderles un CRM" pasa a "para que prueben gratis un CRM". No se agregan acciones ni estados nuevos: si la persona acepta probar, por ahora usa `listo_para_cerrar` (traspaso a Lauri), como hoy.
+
+### La apertura (decisión de Claude, aprobada)
 
 Las aperturas son variantes con estadísticas en la base (prueba A/B activa contra candidata). Editar el texto de una variante en uso arruinaría sus números, así que:
 - `agentes/vendedor/apertura.md` sigue siendo solo la plantilla con la que se crea la primera variante.
