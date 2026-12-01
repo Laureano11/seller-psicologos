@@ -1,4 +1,4 @@
-import { leerCrudo, listarArchivos, type Agente } from '../agentes.js';
+import { leerArchivo, leerCrudo, listarArchivos, type Agente } from '../agentes.js';
 import type { Variant } from '../db/repo.js';
 
 const NOMBRE_VALIDO = /^[a-z0-9-]+\.md$/;
@@ -8,11 +8,10 @@ export function archivosEditables(dir: string, agente: Agente) {
   return listarArchivos(dir, agente).filter((f) => NOMBRE_VALIDO.test(f.archivo));
 }
 
-// Primera línea no vacía de la ficha, sin los # del título
+// Primera línea no vacía de la ficha que no sea un título (los comentarios no cuentan)
 function resumen(dir: string, agente: Agente): string {
   try {
-    const linea = leerCrudo(dir, agente, 'ficha.md').split('\n').map((l) => l.trim()).find((l) => l);
-    return linea?.replace(/^#+\s*/, '') ?? '';
+    return leerArchivo(dir, agente, 'ficha.md').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#')) ?? '';
   } catch {
     return '';
   }

@@ -41,6 +41,12 @@ describe('hub: Agentes', () => {
     for (const a of AGENTES) expect(html).toContain(`href="/agentes/${a}"`);
   });
 
+  it('GET /agentes muestra como resumen la primera línea que no es título ni comentario', async () => {
+    const html = await (await get('/agentes')).text();
+    expect(html).toContain('Es Lauri en piloto automático.');
+    expect(html).not.toContain('<p>Vendedor</p>');
+  });
+
   it('GET /agentes/vendedor muestra sus archivos y las variantes', async () => {
     await repo.addVariant(db, 'Hola {nombre}, apertura activa de prueba', 'activa');
     const html = await (await get('/agentes/vendedor')).text();

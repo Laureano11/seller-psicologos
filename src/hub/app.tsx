@@ -171,7 +171,7 @@ export function createHubApp(deps: HubDeps) {
       return { stat: s, templates: variants.find((v) => v.id === s.variantId)?.template ?? '', verdict };
     });
     return c.html(
-      <Layout title="Mejoras" eyebrow="Aprendizaje" description="Propuestas del analista, resultados de las aperturas A/B e historial del manual de ventas." {...await chrome('/mejoras')} error={c.req.query('error')}>
+      <Layout title="Mejoras" eyebrow="Aprendizaje" description="Propuestas del analista y resultados de las aperturas A/B." {...await chrome('/mejoras')} error={c.req.query('error')}>
         <ProposalsView pending={await listProposals(db, 'pendiente')} stats={rows} fmt={fmt} />
       </Layout>,
     );
