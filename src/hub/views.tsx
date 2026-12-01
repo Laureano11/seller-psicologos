@@ -239,10 +239,11 @@ hr{border:0;border-top:1px solid var(--border);margin:16px 0}
 const ICONS: Record<string, string> = {
   '/': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   '/pipeline': '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  '/agentes': '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9 13v2"/><path d="M15 13v2"/>',
   '/mejoras': '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
   '/sistema': '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
 };
-const NAV = [['/', 'Prospectos'], ['/pipeline', 'Pipeline'], ['/mejoras', 'Mejoras'], ['/sistema', 'Sistema']] as const;
+const NAV = [['/', 'Prospectos'], ['/pipeline', 'Pipeline'], ['/agentes', 'Agentes'], ['/mejoras', 'Mejoras'], ['/sistema', 'Sistema']] as const;
 
 const Icon = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{raw(d)}</svg>

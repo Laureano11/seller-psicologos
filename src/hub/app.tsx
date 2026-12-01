@@ -11,6 +11,8 @@ import {
 } from '../db/repo.js';
 import { compareVariants, variantStats } from '../learning/stats.js';
 import { approveProposal, rejectProposal } from '../learning/proposals.js';
+import { AGENTES, ArchivoInvalidoError, esAgente, guardarArchivo } from '../agentes.js';
+import { AgentePagina, AgentesLista, archivosEditables } from './agentes.js';
 import { PipelinePage, loadPipelineData } from './pipeline.js';
 import { Layout, MetricsBar, ProposalsView, ProspectDetail, ProspectList, SystemView, computeMetrics } from './views.js';
 
@@ -116,6 +118,40 @@ export function createHubApp(deps: HubDeps) {
       return c.redirect(withError(back, 'No se pudo enviar la respuesta (los proveedores de IA no respondieron). Probá de nuevo en un rato; la consulta sigue abierta.'));
     }
     return c.redirect(back);
+  });
+
+  app.get('/agentes', async (c) => c.html(
+    <Layout title="Agentes" eyebrow="Instrucciones" description="Las instrucciones de cada agente: se leen en cada uso, así que lo que guardes rige desde la próxima vez." {...await chrome('/agentes')} error={c.req.query('error')}>
+      <AgentesLista dir={config.agentesDir} agentes={AGENTES} />
+    </Layout>,
+  ));
+
+  app.get('/agentes/:nombre', async (c) => {
+    const nombre = c.req.param('nombre');
+    if (!esAgente(nombre)) return c.text('Agente inexistente', 404);
+    const guardado = c.req.query('guardado');
+    const marco = await chrome('/agentes');
+    if (guardado) marco.banners = [`Guardado: ${guardado}`, ...marco.banners];
+    return c.html(
+      <Layout title={nombre} eyebrow="Agentes" description="Editá cada archivo y guardalo. Cada guardado deja una copia de la versión anterior en el historial." {...marco} error={c.req.query('error')}>
+        <AgentePagina dir={config.agentesDir} agente={nombre} variantes={nombre === 'vendedor' ? await listVariants(db) : []} fmt={fmt} />
+      </Layout>,
+    );
+  });
+
+  app.post('/agentes/:nombre/:archivo', async (c) => {
+    const { nombre, archivo } = c.req.param();
+    if (!esAgente(nombre) || !archivosEditables(config.agentesDir, nombre).some((f) => f.archivo === archivo)) {
+      return c.text('Archivo inexistente', 404);
+    }
+    const texto = String((await c.req.parseBody()).texto ?? '');
+    try {
+      guardarArchivo(config.agentesDir, nombre, archivo, texto);
+    } catch (e) {
+      if (e instanceof ArchivoInvalidoError) return c.redirect(withError(`/agentes/${nombre}`, 'No se puede guardar un archivo vacío'));
+      throw e;
+    }
+    return c.redirect(`/agentes/${nombre}?guardado=${encodeURIComponent(archivo)}`);
   });
 
   app.get('/mejoras', async (c) => {
