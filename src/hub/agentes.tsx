@@ -17,7 +17,7 @@ function resumen(dir: string, agente: Agente): string {
   }
 }
 
-const TEXTAREA_CSS = '.agente-texto{width:100%;min-height:calc(16 * 1.6em);font:400 12px/1.6 var(--mono);white-space:pre;overflow:auto}';
+const TEXTAREA_CSS = '.agente-texto{width:100%;min-height:calc(16 * 1.6em);font:400 12px/1.6 var(--mono);white-space:pre-wrap;overflow:auto}';
 
 export function AgentesLista({ dir, agentes }: { dir: string; agentes: readonly Agente[] }) {
   return (
@@ -48,6 +48,7 @@ export function AgentePagina(p: {
       {archivos.map((f) => (
         <div class="card">
           <h2>{f.archivo}</h2>
+          {f.archivo === 'apertura.md' ? <p>Es solo la plantilla inicial: se usa para crear la primera variante. Las aperturas en uso se cambian en «Aperturas en uso» / <a href="/mejoras">Mejoras</a>.</p> : null}
           <p class="mono">Modificado {p.fmt(f.modificado)} · {f.caracteres} caracteres</p>
           <form method="post" action={`/agentes/${p.agente}/${f.archivo}`}>
             <textarea class="agente-texto" name="texto" rows={16} required>{leerCrudo(p.dir, p.agente, f.archivo)}</textarea>

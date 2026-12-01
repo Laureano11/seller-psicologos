@@ -91,11 +91,11 @@ Cada agente tiene su carpeta en `agentes/<agente>/` (buscador, vendedor, analist
 | `agentes/vendedor/producto.md` | Todo sobre tu CRM: funciones, precio, planes, preguntas frecuentes. Si algo no está acá, el agente te escala la pregunta. |
 | `agentes/vendedor/manual-ventas.md` | Tus métodos y patrones de venta. |
 | `agentes/vendedor/estilo.md` | Tu forma de escribir, explicada en detalle, con ejemplos de mensajes reales tuyos. |
-| `agentes/vendedor/apertura.md` | El primer mensaje que se manda a cada psicólogo. |
+| `agentes/vendedor/apertura.md` | Plantilla inicial: solo se usa para crear la primera variante de apertura. Las aperturas en uso (A/B) se cambian en Mejoras. |
 | `agentes/buscador/consultas.md` | Qué escribe el agente del Buscador en el buscador web, una consulta por línea, con `{ciudad}` y `{provincia}`. |
 | `agentes/buscador/instrucciones.md` | Las instrucciones que sigue el agente de Claude para buscar y anotar nombre, celular y email. |
 
-Se editan desde el hub, en **Agentes**, o directo en los archivos. Los agentes los releen en cada uso, sin reiniciar nada. Al guardar desde el hub, la versión anterior se copia a `agentes/<agente>/historial/`, así que siempre se puede volver atrás.
+Se editan desde el hub, en **Agentes**, o directo en los archivos. Los agentes los releen en cada uso, sin reiniciar nada (salvo `apertura.md`, que es solo la plantilla inicial). Al guardar desde el hub, la versión anterior se copia a `agentes/<agente>/historial/`, así que siempre se puede volver atrás.
 
 ## 7. Elegir el servidor y dejar el hub online 24/7
 
@@ -119,7 +119,11 @@ La carpeta `agentes/` está montada en el worker y en el hub con permiso de escr
 sudo chown -R 1000:1000 agentes
 ```
 
-Si editás las instrucciones del Buscador en el hub del servidor, sumá `agentes/buscador/` al `rsync` hacia la Mac para que el Buscador use la versión nueva.
+Si editás las instrucciones del Buscador en el hub del servidor, sumá `agentes/buscador/` al `rsync` hacia la Mac para que el Buscador use la versión nueva. El `rsync` de `agentes/buscador/` va del servidor a la Mac, nunca al revés.
+
+En el servidor, `agentes/` se edita desde el hub y git trackea esos archivos. Antes de `git pull` hacé `git stash` (o commiteá los cambios del hub) y después `git stash pop`. Nunca uses `git reset --hard` ni `git checkout .` ahí. Tras el `chown -R 1000:1000 agentes`, el usuario que hace `git pull` necesita poder escribir esa carpeta (por ejemplo, hacelo con `sudo` o agregá el usuario al grupo).
+
+Si actualizás un servidor existente: un manual aprobado con el sistema viejo ya no se usa. Antes de desplegar, corré `SELECT content FROM manual_versions WHERE kind='ventas' AND active AND source='propuesta';` y, si devuelve algo, pegalo en `agentes/vendedor/manual-ventas.md`.
 
 ### Hub accesible desde internet (Cloudflare Tunnel, gratis)
 

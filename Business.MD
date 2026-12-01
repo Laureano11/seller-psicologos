@@ -426,7 +426,7 @@ flowchart TB
 | `escalations` | Vendedor, Gateway | Hub, Vendedor | Preguntas para Lauri y sus respuestas. |
 | `faq` | Vendedor | Vendedor | Respuestas de Lauri reutilizables. |
 | `opt_outs` | Vendedor | Importador, Gateway | Números bloqueados para siempre. |
-| `opener_variants`, `manual_versions`, `proposals` | Analista, hub | Vendedor, hub | Mejoras y versiones. |
+| `opener_variants`, `manual_versions`, `proposals` | Analista, hub | Vendedor, hub | Mejoras y versiones. `manual_versions` ya no se usa: el manual vive en `agentes/`. |
 | `meetings` | Agenda | Hub | Reuniones agendadas. |
 | `events` | Todos | Hub | Bitácora de actividad y errores. |
 | `kv` | Orquestador | Orquestador, hub | Estado interno (pausas, cursores, conexión). |

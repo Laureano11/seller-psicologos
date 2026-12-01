@@ -121,7 +121,7 @@ export function createHubApp(deps: HubDeps) {
   });
 
   app.get('/agentes', async (c) => c.html(
-    <Layout title="Agentes" eyebrow="Instrucciones" description="Las instrucciones de cada agente: se leen en cada uso, así que lo que guardes rige desde la próxima vez." {...await chrome('/agentes')} error={c.req.query('error')}>
+    <Layout title="Agentes" eyebrow="Instrucciones" description="Las instrucciones de cada agente: se leen en cada uso, así que lo que guardes rige desde la próxima vez (el Buscador, en la Mac, lo ve después del rsync). apertura.md es solo la plantilla inicial." {...await chrome('/agentes')} error={c.req.query('error')}>
       <AgentesLista dir={config.agentesDir} agentes={AGENTES} />
     </Layout>,
   ));
