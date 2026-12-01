@@ -7,7 +7,8 @@ import { runWeeklyAnalysis } from '../src/learning/analysis.js';
 import { approveProposal, rejectProposal } from '../src/learning/proposals.js';
 import type { Config } from '../src/config.js';
 import { copiaAgentes } from './helpers/agentes.js';
-import { writeFileSync } from 'node:fs';
+import { leerArchivo } from '../src/agentes.js';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const config = { abMinPerVariant: 30, agentesDir: copiaAgentes() } as Config;
@@ -35,7 +36,6 @@ async function contact(variantId: number | null, o: { replied?: boolean; status?
 beforeEach(async () => {
   db = await createMemoryDb();
   await migrate(db);
-  await repo.addManualVersion(db, 'ventas', 'MANUAL VIEJO', 'archivo');
   // el manual real menciona "manual de ventas" y confundiría al LLM falso, que distingue por ese texto
   writeFileSync(join(config.agentesDir, 'vendedor', 'manual-ventas.md'), 'MANUAL VIEJO');
   calls = 0;
@@ -130,10 +130,23 @@ describe('runWeeklyAnalysis', () => {
   });
 });
 
+describe('prompts del analista', () => {
+  it('el prompt del analista sale de analista/mejora-manual.md', async () => {
+    writeFileSync(join(config.agentesDir, 'analista', 'mejora-manual.md'), 'TEXTO PROPIO: mejorá el manual de ventas');
+    const v = await repo.addVariant(db, 'A', 'activa');
+    for (let i = 0; i < 35; i++) await contact(v, { objections: ['precio'] });
+    await repo.addProposal(db, { kind: 'apertura_nueva', summary: 's', evidence: 'e', proposedContent: 'x' });
+    const systems: string[] = [];
+    const espia = createFakeLlm((a) => { systems.push(a.system); return { manual: 'M', summary: 's', evidence: 'e' }; });
+    await runWeeklyAnalysis({ db, llm: espia, config }, NOW);
+    expect(systems.some((s) => s.includes('TEXTO PROPIO'))).toBe(true);
+  });
+});
+
 describe('approveProposal / rejectProposal', () => {
   it('apertura_nueva crea variante candidata', async () => {
     const id = await repo.addProposal(db, { kind: 'apertura_nueva', summary: 's', evidence: 'e', proposedContent: 'Hola nueva' });
-    await approveProposal(db, id);
+    await approveProposal(db, id, config.agentesDir);
     const c = await repo.listVariants(db, 'candidata');
     expect(c).toHaveLength(1);
     expect(c[0]).toMatchObject({ template: 'Hola nueva', proposalId: id });
@@ -143,19 +156,21 @@ describe('approveProposal / rejectProposal', () => {
     const a = await repo.addVariant(db, 'A', 'activa');
     const b = await repo.addVariant(db, 'B', 'candidata');
     const id = await repo.addProposal(db, { kind: 'promover_apertura', summary: 's', evidence: 'e', proposedContent: 'B', targetId: b });
-    await approveProposal(db, id);
+    await approveProposal(db, id, config.agentesDir);
     expect((await repo.listVariants(db, 'activa')).map((v) => v.id)).toEqual([b]);
     expect((await repo.listVariants(db, 'retirada')).map((v) => v.id)).toEqual([a]);
   });
-  it('manual crea nueva versión activa de ventas', async () => {
+  it('aprobar el manual escribe el archivo y guarda el anterior en el historial', async () => {
     const id = await repo.addProposal(db, { kind: 'manual', summary: 's', evidence: 'e', proposedContent: 'MANUAL NUEVO' });
-    await approveProposal(db, id);
-    expect(await repo.getActiveManual(db, 'ventas')).toBe('MANUAL NUEVO');
+    await approveProposal(db, id, config.agentesDir);
+    expect(leerArchivo(config.agentesDir, 'vendedor', 'manual-ventas.md')).toBe('MANUAL NUEVO');
+    const hist = join(config.agentesDir, 'vendedor', 'historial');
+    expect(readdirSync(hist).map((f) => readFileSync(join(hist, f), 'utf8'))).toContain('MANUAL VIEJO');
   });
   it('rechazar no cambia nada', async () => {
     const id = await repo.addProposal(db, { kind: 'manual', summary: 's', evidence: 'e', proposedContent: 'X' });
     await rejectProposal(db, id);
-    expect(await repo.getActiveManual(db, 'ventas')).toBe('MANUAL VIEJO');
+    expect(leerArchivo(config.agentesDir, 'vendedor', 'manual-ventas.md')).toBe('MANUAL VIEJO');
     expect((await repo.getProposal(db, id))!.status).toBe('rechazada');
   });
 });

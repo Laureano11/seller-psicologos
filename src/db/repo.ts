@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { leerArchivo } from '../agentes.js';
 import type { Db } from './db.js';
 
 export type Status =
@@ -79,8 +78,6 @@ export interface Escalation {
 }
 
 export interface Faq { id: number; question: string; answer: string; createdAt: Date }
-export type ManualKind = 'ventas' | 'producto' | 'estilo';
-export interface ManualVersion { id: number; kind: ManualKind; content: string; source: string; active: boolean; createdAt: Date }
 export type VariantStatus = 'activa' | 'candidata' | 'retirada';
 export interface Variant { id: number; template: string; status: VariantStatus; proposalId: number | null; createdAt: Date }
 export type ProposalKind = 'apertura_nueva' | 'promover_apertura' | 'manual';
@@ -324,26 +321,6 @@ export async function applyOptOut(db: Db, prospectId: number, reason: string): P
   );
 }
 
-// ---------- manuales ----------
-
-export async function getActiveManual(db: Db, kind: ManualKind): Promise<string> {
-  const r = await db.query<{ content: string }>('SELECT content FROM manual_versions WHERE kind=$1 AND active ORDER BY id DESC LIMIT 1', [kind]);
-  return r[0]?.content ?? '';
-}
-
-export async function addManualVersion(db: Db, kind: ManualKind, content: string, source: 'archivo' | 'propuesta'): Promise<number> {
-  await db.query('UPDATE manual_versions SET active=false WHERE kind=$1 AND active', [kind]);
-  const r = await db.query<{ id: number }>(
-    'INSERT INTO manual_versions (kind, content, source) VALUES ($1,$2,$3) RETURNING id',
-    [kind, content, source],
-  );
-  return r[0].id;
-}
-
-export async function listManualVersions(db: Db, kind: ManualKind): Promise<ManualVersion[]> {
-  return mapRows(await db.query('SELECT * FROM manual_versions WHERE kind=$1 ORDER BY id DESC', [kind]));
-}
-
 // ---------- variantes de apertura ----------
 
 export async function listVariants(db: Db, status?: VariantStatus): Promise<Variant[]> {
@@ -430,18 +407,8 @@ export async function kvSet(db: Db, key: string, value: unknown): Promise<void> 
 // ---------- seed ----------
 
 export async function seedKnowledge(db: Db, agentesDir: string): Promise<void> {
-  const files: [ManualKind, string][] = [
-    ['ventas', 'vendedor/manual-ventas.md'],
-    ['producto', 'vendedor/producto.md'],
-    ['estilo', 'vendedor/estilo.md'],
-  ];
-  for (const [kind, file] of files) {
-    if ((await db.query('SELECT 1 FROM manual_versions WHERE kind=$1 AND active', [kind])).length === 0) {
-      await addManualVersion(db, kind, readFileSync(join(agentesDir, file), 'utf8'), 'archivo');
-    }
-  }
   if ((await listVariants(db, 'activa')).length === 0) {
-    await addVariant(db, readFileSync(join(agentesDir, 'vendedor/apertura.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').trim(), 'activa');
+    await addVariant(db, leerArchivo(agentesDir, 'vendedor', 'apertura.md'), 'activa');
   }
 }
 

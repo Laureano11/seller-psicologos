@@ -4,8 +4,9 @@ import * as repo from '../src/db/repo.js';
 import { EscalationNotOpenError } from '../src/db/repo.js';
 import { createHubApp } from '../src/hub/app.js';
 import type { Config } from '../src/config.js';
+import { copiaAgentes } from './helpers/agentes.js';
 
-const config = { hubUser: 'lauri', hubPassword: 'secreto', dncMode: 'file', abMinPerVariant: 30 } as Config;
+const config = { hubUser: 'lauri', hubPassword: 'secreto', dncMode: 'file', abMinPerVariant: 30, agentesDir: copiaAgentes() } as Config;
 const auth = { Authorization: 'Basic ' + Buffer.from('lauri:secreto').toString('base64') };
 let db: Db;
 let answer: ReturnType<typeof vi.fn>;

@@ -4,14 +4,15 @@ import * as repo from '../src/db/repo.js';
 import { createHubApp } from '../src/hub/app.js';
 import { loadPipelineData } from '../src/hub/pipeline.js';
 import type { Config } from '../src/config.js';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { copiaAgentes } from './helpers/agentes.js';
 import { writeJsonAtomic } from '../src/agents/buscador/archivo.js';
 
 const config = {
   hubUser: 'lauri', hubPassword: 'secreto', dncMode: 'file', abMinPerVariant: 30, tz: 'America/Argentina/Buenos_Aires',
-  dailyNewContacts: 5, replyDebounceSeconds: 30, dataDir: mkdtempSync(join(tmpdir(), 'pipe-data-')),
+  dailyNewContacts: 5, replyDebounceSeconds: 30, dataDir: mkdtempSync(join(tmpdir(), 'pipe-data-')), agentesDir: copiaAgentes(),
   sendWindow: { days: [1, 2, 3, 4, 5], start: '09:00', end: '20:00' },
   llm: { vendedor: ['google:gemini-2.5-flash', 'groq:llama-3.3-70b-versatile'], analista: [] },
 } as unknown as Config;
@@ -105,5 +106,16 @@ describe('pipeline', () => {
     const html = await page();
     expect(html).toContain('Lic. Caro');
     expect(html).toContain('descartado (no_llame)');
+  });
+
+  it('los tamaños de los manuales salen de los archivos de agentes/vendedor', async () => {
+    const d = await loadPipelineData(db, config, new Date());
+    const real = (a: string) => readFileSync(join(config.agentesDir, 'vendedor', a), 'utf8').length;
+    expect(d.manuals).toEqual([
+      expect.objectContaining({ kind: 'ventas', chars: real('manual-ventas.md') }),
+      expect.objectContaining({ kind: 'producto', chars: real('producto.md') }),
+      expect.objectContaining({ kind: 'estilo', chars: real('estilo.md') }),
+    ]);
+    expect(d.manuals.every((m) => m.createdAt instanceof Date)).toBe(true);
   });
 });

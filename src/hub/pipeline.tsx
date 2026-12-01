@@ -2,13 +2,14 @@ import { DateTime } from 'luxon';
 import type { Db } from '../db/db.js';
 import type { Config } from '../config.js';
 import { join } from 'node:path';
+import { listarArchivos } from '../agentes.js';
 import { CITIES } from '../agents/buscador/cities.js';
 import { CORRIDAS_FILE, ESTADO_FILE, PROSPECTOS_FILE, readJson, type Psicologo } from '../agents/buscador/archivo.js';
 import type { CorridaResult } from '../agents/buscador/corrida.js';
 import {
-  countContactedSince, countOutboxByStatus, countProspectsByStatus, kvGet, listEvents, listFaq, listManualVersions,
+  countContactedSince, countOutboxByStatus, countProspectsByStatus, kvGet, listEvents, listFaq,
   listOpenEscalations, listPendingOutbox, listProposals, listRecentMessages, listUpcomingMeetings, listVariants,
-  type EventRow, type ManualKind, type OutboxItem, type Message, type Status,
+  type EventRow, type OutboxItem, type Message, type Status,
 } from '../db/repo.js';
 import { Dot, Layout, STATUS_LABELS } from './views.js';
 
@@ -39,7 +40,7 @@ export interface AgentInfo {
   errors: EventRow[];
 }
 
-export interface ManualInfo { kind: ManualKind; chars: number; createdAt: Date | null }
+export interface ManualInfo { kind: 'ventas' | 'producto' | 'estilo'; chars: number; createdAt: Date | null }
 
 /** Lo que el Buscador dejó en data/prospectos.json, cruzado con la base. */
 export interface BuscadorArchivo {
@@ -106,11 +107,11 @@ export async function loadPipelineData(db: Db, config: Config, now: Date): Promi
     if (e.type === 'buscador_import') lastRunEvent ??= e;
   }
 
-  const manuals: ManualInfo[] = [];
-  for (const kind of ['ventas', 'producto', 'estilo'] as ManualKind[]) {
-    const v = (await listManualVersions(db, kind)).find((x) => x.active);
-    manuals.push({ kind, chars: v?.content.length ?? 0, createdAt: v?.createdAt ?? null });
-  }
+  const archivos = listarArchivos(config.agentesDir, 'vendedor');
+  const manuals: ManualInfo[] = ([['ventas', 'manual-ventas.md'], ['producto', 'producto.md'], ['estilo', 'estilo.md']] as const).map(([kind, archivo]) => {
+    const f = archivos.find((x) => x.archivo === archivo);
+    return { kind, chars: f?.caracteres ?? 0, createdAt: f?.modificado ?? null };
+  });
   const dataDir = config.dataDir ?? 'data';
   const estado = readJson<{ ciudad?: unknown }>(join(dataDir, ESTADO_FILE), {});
   const city = CITIES[typeof estado.ciudad === 'number' ? estado.ciudad : 0];

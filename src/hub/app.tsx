@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import type { Db } from '../db/db.js';
 import type { Config } from '../config.js';
 import {
-  EscalationNotOpenError, getEscalation, getProposal, getProspect, kvGet, listEvents, listManualVersions, listMessages,
+  EscalationNotOpenError, getEscalation, getProposal, getProspect, kvGet, listEvents, listMessages,
   listOpenEscalations, listProposals, listProspectsForHub, listUpcomingMeetings, listVariants,
 } from '../db/repo.js';
 import { compareVariants, variantStats } from '../learning/stats.js';
@@ -136,7 +136,7 @@ export function createHubApp(deps: HubDeps) {
     });
     return c.html(
       <Layout title="Mejoras" eyebrow="Aprendizaje" description="Propuestas del analista, resultados de las aperturas A/B e historial del manual de ventas." {...await chrome('/mejoras')} error={c.req.query('error')}>
-        <ProposalsView pending={await listProposals(db, 'pendiente')} stats={rows} manuals={await listManualVersions(db, 'ventas')} fmt={fmt} />
+        <ProposalsView pending={await listProposals(db, 'pendiente')} stats={rows} fmt={fmt} />
       </Layout>,
     );
   });
@@ -147,7 +147,7 @@ export function createHubApp(deps: HubDeps) {
       const p = Number.isInteger(id) ? await getProposal(db, id) : undefined;
       if (!p) throw new Error('La propuesta no existe.');
       if (p.status !== 'pendiente') throw new Error(`La propuesta ya fue decidida (${p.status}).`);
-      if (action === 'approve') await approveProposal(db, id);
+      if (action === 'approve') await approveProposal(db, id, config.agentesDir);
       else await rejectProposal(db, id);
     } catch (e) {
       return c.redirect(withError('/mejoras', e instanceof Error ? e.message : 'No se pudo procesar la propuesta.'));

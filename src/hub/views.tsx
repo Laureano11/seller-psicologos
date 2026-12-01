@@ -1,6 +1,6 @@
 import type { Child } from 'hono/jsx';
 import { raw } from 'hono/html';
-import type { Escalation, EventRow, ManualVersion, Meeting, Message, Prospect, Proposal, Status } from '../db/repo.js';
+import type { Escalation, EventRow, Meeting, Message, Prospect, Proposal, Status } from '../db/repo.js';
 import type { VariantStat } from '../learning/stats.js';
 
 export const STATUS_LABELS: Record<Status, string> = {
@@ -475,7 +475,6 @@ const VARIANT_TONE: Record<string, Tone> = { activa: 'live', candidata: 'attenti
 export function ProposalsView(p: {
   pending: Proposal[];
   stats: { stat: VariantStat; templates: string; verdict: string }[];
-  manuals: ManualVersion[];
   fmt: (d: Date) => string;
 }) {
   const kind = { apertura_nueva: 'Apertura nueva', promover_apertura: 'Promover apertura', manual: 'Cambio de manual' } as const;
@@ -517,15 +516,6 @@ export function ProposalsView(p: {
             ))}
           </tbody>
         </table>
-      </div>
-      <div class="card">
-        <h2>Historial del manual de ventas</h2>
-        {p.manuals.map((m) => (
-          <details>
-            <summary>{p.fmt(m.createdAt)} · {m.source}{m.active ? ' · activa' : ''}</summary>
-            <pre>{m.content}</pre>
-          </details>
-        ))}
       </div>
     </div>
   );

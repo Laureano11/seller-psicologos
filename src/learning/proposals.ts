@@ -1,9 +1,10 @@
 import type { Db } from '../db/db.js';
 import {
-  addManualVersion, addVariant, decideProposal, getProposal, listVariants, setVariantStatus,
+  addVariant, decideProposal, getProposal, listVariants, setVariantStatus,
 } from '../db/repo.js';
+import { guardarArchivo } from '../agentes.js';
 
-export async function approveProposal(db: Db, id: number): Promise<void> {
+export async function approveProposal(db: Db, id: number, agentesDir: string): Promise<void> {
   const p = await getProposal(db, id);
   if (!p) throw new Error(`Propuesta ${id} inexistente`);
   if (p.status !== 'pendiente') throw new Error(`La propuesta ${id} ya fue decidida (${p.status})`);
@@ -14,7 +15,7 @@ export async function approveProposal(db: Db, id: number): Promise<void> {
     for (const v of await listVariants(db, 'activa')) await setVariantStatus(db, v.id, 'retirada');
     await setVariantStatus(db, p.targetId, 'activa');
   } else if (p.kind === 'manual') {
-    await addManualVersion(db, 'ventas', p.proposedContent, 'propuesta');
+    guardarArchivo(agentesDir, 'vendedor', 'manual-ventas.md', p.proposedContent);
   }
   await decideProposal(db, id, 'aprobada');
 }

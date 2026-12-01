@@ -4,6 +4,7 @@ import type { Db } from '../db/db.js';
 import { addProposal, listProposals, listVariants, logEvent, setVariantStatus, type ProposalKind } from '../db/repo.js';
 import type { Llm } from '../llm/llm.js';
 import { loadKnowledge } from '../agents/vendedor/knowledge.js';
+import { leerArchivo, rellenar } from '../agentes.js';
 import { compareVariants, objectionCounts, variantStats } from './stats.js';
 
 const DAY = 86_400_000;
@@ -67,11 +68,7 @@ export async function runWeeklyAnalysis(deps: { db: Db; llm: Llm; config: Config
         const kn = await loadKnowledge(db, config.agentesDir);
         const out = await llm.object({
           agent: 'analista',
-          system:
-            'Sos el analista de un equipo de ventas que contacta psicólogos en Argentina por WhatsApp. ' +
-            'Proponé una nueva variante del mensaje de apertura, en español rioplatense, breve y natural, para testear contra la actual. ' +
-            'Devolvé el texto de la apertura (template), un resumen de qué cambia y por qué (summary) y la evidencia en que te basás (evidence).\n\n' +
-            `Manual de ventas:\n${kn.ventas}\n\nEstilo:\n${kn.estilo}`,
+          system: rellenar(leerArchivo(config.agentesDir, 'analista', 'propuesta-apertura.md'), { manual: kn.ventas, estilo: kn.estilo }),
           messages: [{
             role: 'user',
             content:
@@ -99,10 +96,7 @@ export async function runWeeklyAnalysis(deps: { db: Db; llm: Llm; config: Config
         const kn = await loadKnowledge(db, config.agentesDir);
         const out = await llm.object({
           agent: 'analista',
-          system:
-            'Sos el analista de un equipo de ventas que contacta psicólogos en Argentina por WhatsApp. ' +
-            'Mejorá el manual de ventas para manejar mejor las objeciones más frecuentes. Respondé en español rioplatense. ' +
-            'Devolvé el manual completo nuevo (manual), un resumen de los cambios (summary) y la evidencia (evidence).',
+          system: leerArchivo(config.agentesDir, 'analista', 'mejora-manual.md'),
           messages: [{
             role: 'user',
             content:

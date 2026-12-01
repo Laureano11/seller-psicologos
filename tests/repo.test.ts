@@ -123,18 +123,6 @@ describe('repo', () => {
     expect(await repo.listFaq(db)).toHaveLength(1);
   });
 
-  it('addManualVersion deja solo una activa por kind', async () => {
-    await repo.addManualVersion(db, 'ventas', 'v1', 'archivo');
-    await repo.addManualVersion(db, 'estilo', 'e1', 'archivo');
-    await repo.addManualVersion(db, 'ventas', 'v2', 'propuesta');
-    expect(await repo.getActiveManual(db, 'ventas')).toBe('v2');
-    expect(await repo.getActiveManual(db, 'estilo')).toBe('e1');
-    expect(await repo.getActiveManual(db, 'producto')).toBe('');
-    const vs = await repo.listManualVersions(db, 'ventas');
-    expect(vs).toHaveLength(2);
-    expect(vs.filter((v) => v.active)).toHaveLength(1);
-  });
-
   it('variantes y propuestas', async () => {
     const v = await repo.addVariant(db, 'Hola {nombre}', 'candidata');
     await repo.setVariantStatus(db, v, 'activa');
@@ -166,19 +154,12 @@ describe('repo', () => {
     expect(await repo.kvGet(db, 'k')).toEqual({ n: 2 });
   });
 
-  it('seedKnowledge carga 3 manuales y 1 variante activa; no duplica', async () => {
+  it('seedKnowledge crea 1 variante activa desde vendedor/apertura.md; no duplica', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'content-'));
     mkdirSync(join(dir, 'vendedor'));
-    writeFileSync(join(dir, 'vendedor', 'manual-ventas.md'), 'ventas');
-    writeFileSync(join(dir, 'vendedor', 'producto.md'), 'producto');
-    writeFileSync(join(dir, 'vendedor', 'estilo.md'), 'estilo');
     writeFileSync(join(dir, 'vendedor', 'apertura.md'), 'Hola, soy Lauri\n<!-- nota para Lauri -->\n');
     await seedKnowledge(db, dir);
     await seedKnowledge(db, dir);
-    expect(await repo.getActiveManual(db, 'ventas')).toBe('ventas');
-    expect(await repo.getActiveManual(db, 'producto')).toBe('producto');
-    expect(await repo.getActiveManual(db, 'estilo')).toBe('estilo');
-    expect(await repo.listManualVersions(db, 'ventas')).toHaveLength(1);
     const vs = await repo.listVariants(db, 'activa');
     expect(vs).toHaveLength(1);
     expect(vs[0].template).toBe('Hola, soy Lauri');
