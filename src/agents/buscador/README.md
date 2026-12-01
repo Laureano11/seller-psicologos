@@ -28,7 +28,7 @@ Para frenarlo: `launchctl unload ~/Library/LaunchAgents/com.seller-psicologos.bu
 
 1. Borra de `prospectos.json` a los números de `data/bajas.json` (los publica el worker).
 2. Toma la ciudad que sigue (`data/buscador-estado.json`, orden de `cities.ts`).
-3. Lanza Claude con `content/buscador-instrucciones.md`, las consultas de `content/buscador-consultas.md` para esa ciudad, el máximo y los celulares que ya tenemos.
+3. Lanza Claude con `agentes/buscador/instrucciones.md`, las consultas de `agentes/buscador/consultas.md` para esa ciudad, el máximo y los celulares que ya tenemos.
 4. Filtra lo que devuelve, en este orden: **equipo** (por el nombre) → **sin teléfono** válido → **red social** → **baja** → **duplicado** → **no figura en la página** (el código descarga la página y el celular tiene que estar escrito ahí: así Claude no puede inventar números).
 5. Agrega los nuevos a `prospectos.json` y anota el resumen en `data/buscador-corridas.json` (lo muestra el hub).
 
@@ -38,8 +38,8 @@ Si Claude falla (no instalado, sin sesión, se pasó de 30 minutos), no se toca 
 
 | Querés cambiar… | Editá | ¿Hay que reiniciar? |
 |---|---|---|
-| **Qué busca** (las consultas) | `content/buscador-consultas.md`, una por línea, con `{ciudad}` y `{provincia}` | No |
-| **Las instrucciones del agente** | `content/buscador-instrucciones.md` | No |
+| **Qué busca** (las consultas) | `agentes/buscador/consultas.md`, una por línea, con `{ciudad}` y `{provincia}` | No |
+| **Las instrucciones del agente** | `agentes/buscador/instrucciones.md` | No |
 | Las ciudades y su orden | `cities.ts` | No (es la Mac) |
 | Redes sociales que descarta | `BLACKLIST` en `extract.ts` | No |
 | Palabras que marcan "equipo" | `TEAM_WORDS` en `extract.ts` | No |

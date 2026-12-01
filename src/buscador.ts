@@ -49,7 +49,7 @@ console.log(`[${started.toISOString()}] Buscador: hasta ${max} psicólogos nuevo
 try {
   const r = await runCorrida({
     dataDir: DATA_DIR,
-    contentDir: 'content',
+    agentesDir: 'agentes',
     claude: createClaudeRunner({ profileDir: 'browser_profile', timeoutMs: 30 * 60_000, maxTurns: 150, model: 'sonnet' }),
     fetchPage,
     max,

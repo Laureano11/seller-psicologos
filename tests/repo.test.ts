@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMemoryDb, migrate, type Db } from '../src/db/db.js';
@@ -168,10 +168,11 @@ describe('repo', () => {
 
   it('seedKnowledge carga 3 manuales y 1 variante activa; no duplica', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'content-'));
-    writeFileSync(join(dir, 'manual-ventas.md'), 'ventas');
-    writeFileSync(join(dir, 'producto-crm.md'), 'producto');
-    writeFileSync(join(dir, 'estilo.md'), 'estilo');
-    writeFileSync(join(dir, 'apertura.md'), 'Hola, soy Lauri\n<!-- nota para Lauri -->\n');
+    mkdirSync(join(dir, 'vendedor'));
+    writeFileSync(join(dir, 'vendedor', 'manual-ventas.md'), 'ventas');
+    writeFileSync(join(dir, 'vendedor', 'producto.md'), 'producto');
+    writeFileSync(join(dir, 'vendedor', 'estilo.md'), 'estilo');
+    writeFileSync(join(dir, 'vendedor', 'apertura.md'), 'Hola, soy Lauri\n<!-- nota para Lauri -->\n');
     await seedKnowledge(db, dir);
     await seedKnowledge(db, dir);
     expect(await repo.getActiveManual(db, 'ventas')).toBe('ventas');

@@ -15,7 +15,7 @@ async function main() {
   const config = loadConfig(process.env);
   const db = createPgDb(config.databaseUrl);
   await migrate(db);
-  await seedKnowledge(db, config.contentDir);
+  await seedKnowledge(db, config.agentesDir);
 
   const transport = createBaileysTransport(config.waAuthDir);
   const gateway = new WaGateway(db, transport, config);

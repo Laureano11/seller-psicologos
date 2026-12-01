@@ -65,6 +65,10 @@ describe('loadConfig: buscador', () => {
     expect(loadConfig({ ...base, BUSCADOR_MAX_WA_CHECKS: '20' }).buscador.maxWaChecks).toBe(20);
     expect(loadConfig(base).dataDir).toBe('data');
   });
+  it('agentesDir es agentes por defecto y se cambia con AGENTES_DIR', () => {
+    expect(loadConfig(base).agentesDir).toBe('agentes');
+    expect(loadConfig({ ...base, AGENTES_DIR: '/x' }).agentesDir).toBe('/x');
+  });
   it('ya no pide claves ni motor para el buscador', () => {
     expect(() => loadConfig({ ...base, BUSCADOR_ENGINE: 'yahoo', GOOGLE_PLACES_KEY: '' })).not.toThrow();
   });

@@ -8,3 +8,4 @@ data/*
 browser_profile/
 browser_profile_prueba/
 .playwright-mcp/
+agentes/*/historial/

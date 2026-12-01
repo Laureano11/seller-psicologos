@@ -25,7 +25,7 @@ export type Config = {
   google?: { clientId: string; clientSecret: string; refreshToken: string; calendarId: string };
   hubUser: string;
   hubPassword: string;
-  contentDir: string;
+  agentesDir: string;
   waAuthDir: string;
   replyDebounceSeconds: number;
 };
@@ -96,7 +96,7 @@ export function loadConfig(env: Env): Config {
     google,
     hubUser: env.HUB_USER?.trim() || 'admin',
     hubPassword,
-    contentDir: env.CONTENT_DIR?.trim() || 'content',
+    agentesDir: env.AGENTES_DIR?.trim() || 'agentes',
     waAuthDir: env.WA_AUTH_DIR?.trim() || 'wa_auth',
     replyDebounceSeconds: num('REPLY_DEBOUNCE_SECONDS', 30),
   };

@@ -6,8 +6,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --include=dev
 COPY tsconfig.json ./
 COPY src ./src
-COPY content ./content
-RUN mkdir -p /app/wa_auth /app/data && chown -R node:node /app/wa_auth /app/data /app/content
+COPY agentes ./agentes
+RUN mkdir -p /app/wa_auth /app/data && chown -R node:node /app/wa_auth /app/data /app/agentes
 USER node
 EXPOSE 3000
 CMD ["npx", "tsx", "src/worker.ts"]

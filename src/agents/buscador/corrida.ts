@@ -16,7 +16,7 @@ export type CorridaResult = {
 
 export type CorridaDeps = {
   dataDir: string;
-  contentDir: string;
+  agentesDir: string;
   claude: ClaudeRunner;
   /** Descarga la página (HTML o texto) para confirmar que el celular figura ahí. */
   fetchPage: (url: string) => Promise<string>;
@@ -46,8 +46,8 @@ export async function runCorrida(d: CorridaDeps): Promise<CorridaResult> {
 
   const conocidos = new Set(lista.map((p) => p.waId));
   const prompt = buildPrompt({
-    instructions: loadInstructions(d.contentDir),
-    queries: loadQueries(d.contentDir),
+    instructions: loadInstructions(d.agentesDir),
+    queries: loadQueries(d.agentesDir),
     city,
     max: d.max,
     conocidos: lista.filter((p) => p.ciudad === city.city).map((p) => p.waId),

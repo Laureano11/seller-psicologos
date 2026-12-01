@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { toWaId } from '../../phone.js';
 
-/** Respaldo si falta content/buscador-consultas.md (mismo contenido que ese archivo). */
+/** Respaldo si falta agentes/buscador/consultas.md (mismo contenido que ese archivo). */
 export const DEFAULT_QUERIES = [
   'psicólogo {ciudad} whatsapp',
   'psicóloga {ciudad} consultorio',
@@ -11,7 +11,7 @@ export const DEFAULT_QUERIES = [
   'psicólogo particular {ciudad} turnos',
 ];
 
-/** Respaldo si falta content/buscador-instrucciones.md. */
+/** Respaldo si falta agentes/buscador/instrucciones.md. */
 export const DEFAULT_INSTRUCTIONS = `Sos el Buscador. Con el navegador, buscá psicólogos y psicólogas individuales de Argentina
 y devolvé su nombre, su celular y su email (solo si aparece), con el link de la página donde figura el celular.
 Ignorá centros, institutos, clínicas, fundaciones, asociaciones y equipos. Copiá los datos textuales: no inventes ni completes.
@@ -62,20 +62,20 @@ export function phoneInText(text: string, phone: string): boolean {
   });
 }
 
-function readContent(contentDir: string, file: string): string | null {
+function readContent(agentesDir: string, file: string): string | null {
   try {
-    return readFileSync(join(contentDir, file), 'utf8');
+    return readFileSync(join(agentesDir, 'buscador', file), 'utf8');
   } catch {
     return null;
   }
 }
 
-export function loadInstructions(contentDir: string): string {
-  return readContent(contentDir, 'buscador-instrucciones.md')?.trim() || DEFAULT_INSTRUCTIONS;
+export function loadInstructions(agentesDir: string): string {
+  return readContent(agentesDir, 'instrucciones.md')?.trim() || DEFAULT_INSTRUCTIONS;
 }
 
-export function loadQueries(contentDir: string): string[] {
-  const raw = readContent(contentDir, 'buscador-consultas.md');
+export function loadQueries(agentesDir: string): string[] {
+  const raw = readContent(agentesDir, 'consultas.md');
   if (!raw) return DEFAULT_QUERIES;
   const lines = raw
     .replace(/<!--[\s\S]*?-->/g, '')

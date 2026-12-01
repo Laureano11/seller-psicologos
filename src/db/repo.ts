@@ -429,19 +429,19 @@ export async function kvSet(db: Db, key: string, value: unknown): Promise<void> 
 
 // ---------- seed ----------
 
-export async function seedKnowledge(db: Db, contentDir: string): Promise<void> {
+export async function seedKnowledge(db: Db, agentesDir: string): Promise<void> {
   const files: [ManualKind, string][] = [
-    ['ventas', 'manual-ventas.md'],
-    ['producto', 'producto-crm.md'],
-    ['estilo', 'estilo.md'],
+    ['ventas', 'vendedor/manual-ventas.md'],
+    ['producto', 'vendedor/producto.md'],
+    ['estilo', 'vendedor/estilo.md'],
   ];
   for (const [kind, file] of files) {
     if ((await db.query('SELECT 1 FROM manual_versions WHERE kind=$1 AND active', [kind])).length === 0) {
-      await addManualVersion(db, kind, readFileSync(join(contentDir, file), 'utf8'), 'archivo');
+      await addManualVersion(db, kind, readFileSync(join(agentesDir, file), 'utf8'), 'archivo');
     }
   }
   if ((await listVariants(db, 'activa')).length === 0) {
-    await addVariant(db, readFileSync(join(contentDir, 'apertura.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').trim(), 'activa');
+    await addVariant(db, readFileSync(join(agentesDir, 'vendedor/apertura.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '').trim(), 'activa');
   }
 }
 

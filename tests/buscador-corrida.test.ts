@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runCorrida } from '../src/agents/buscador/corrida.js';
@@ -10,8 +10,9 @@ import { CITIES } from '../src/agents/buscador/cities.js';
 const NOW = new Date('2026-11-11T14:00:00.000Z');
 const content = () => {
   const d = mkdtempSync(join(tmpdir(), 'busc-content-'));
-  writeFileSync(join(d, 'buscador-consultas.md'), 'psicólogo {ciudad}\n');
-  writeFileSync(join(d, 'buscador-instrucciones.md'), 'INSTRUCCIONES');
+  mkdirSync(join(d, 'buscador'));
+  writeFileSync(join(d, 'buscador', 'consultas.md'), 'psicólogo {ciudad}\n');
+  writeFileSync(join(d, 'buscador', 'instrucciones.md'), 'INSTRUCCIONES');
   return d;
 };
 const h = (nombre: string, celular: string, pagina = 'https://ana.com', email?: string): Hallazgo =>
@@ -22,7 +23,7 @@ function world(hallazgos: Hallazgo[] | Error, paginas: Record<string, string> = 
   const dataDir = mkdtempSync(join(tmpdir(), 'busc-data-'));
   const prompts: string[] = [];
   const deps = {
-    dataDir, contentDir: content(), max: 10, now: NOW,
+    dataDir, agentesDir: content(), max: 10, now: NOW,
     claude: async (p: string) => { prompts.push(p); if (hallazgos instanceof Error) throw hallazgos; return hallazgos; },
     fetchPage: async (url: string) => { const t = paginas[url]; if (t === undefined) throw new Error('404'); return t; },
   };

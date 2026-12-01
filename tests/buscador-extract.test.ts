@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -53,23 +53,27 @@ describe('looksLikeTeam', () => {
 });
 
 describe('archivos editables', () => {
-  const dir = () => mkdtempSync(join(tmpdir(), 'busc-'));
+  const dir = () => {
+    const d = mkdtempSync(join(tmpdir(), 'busc-'));
+    mkdirSync(join(d, 'buscador'));
+    return d;
+  };
   it('loadQueries ignora vacías y #; sin archivo -> defaults', () => {
     const d = dir();
-    writeFileSync(join(d, 'buscador-consultas.md'), '<!-- comentario\nde varias líneas -->\n# título\n\npsicólogo {ciudad}\n  psicóloga {ciudad} {provincia}  \n');
+    writeFileSync(join(d, 'buscador', 'consultas.md'), '<!-- comentario\nde varias líneas -->\n# título\n\npsicólogo {ciudad}\n  psicóloga {ciudad} {provincia}  \n');
     expect(loadQueries(d)).toEqual(['psicólogo {ciudad}', 'psicóloga {ciudad} {provincia}']);
     expect(loadQueries(dir())).toEqual(DEFAULT_QUERIES);
     expect(DEFAULT_QUERIES).toHaveLength(5);
   });
   it('loadInstructions lee el archivo; sin archivo -> default', () => {
     const d = dir();
-    writeFileSync(join(d, 'buscador-instrucciones.md'), 'Extraé solo X');
+    writeFileSync(join(d, 'buscador', 'instrucciones.md'), 'Extraé solo X');
     expect(loadInstructions(d)).toBe('Extraé solo X');
     expect(loadInstructions(dir())).toBe(DEFAULT_INSTRUCTIONS);
   });
-  it('los archivos de content/ coinciden con los defaults', () => {
-    expect(loadQueries('content')).toEqual(DEFAULT_QUERIES);
-    expect(loadInstructions('content').length).toBeGreaterThan(100);
+  it('los archivos de agentes/buscador/ coinciden con los defaults', () => {
+    expect(loadQueries('agentes')).toEqual(DEFAULT_QUERIES);
+    expect(loadInstructions('agentes').length).toBeGreaterThan(100);
   });
   it('fillQuery', () => {
     expect(fillQuery('psicólogo {ciudad} {provincia}', { city: 'Rosario', province: 'Santa Fe' })).toBe('psicólogo Rosario Santa Fe');
