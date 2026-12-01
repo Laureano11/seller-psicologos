@@ -50,7 +50,7 @@ Después:
 - A mano: `npm run buscador` (hasta 10 nuevos por corrida; `npm run buscador -- 20` para otro máximo).
 - Cada hora, solo: instalá el `launchd` como explica [`src/agents/buscador/README.md`](src/agents/buscador/README.md).
 
-El worker lee `data/prospectos.json` cada 10 minutos y carga a la base a los que tienen WhatsApp y no están en el No Llame ni dados de baja. Qué busca y cómo se edita en dos archivos de texto (ver §6): `content/buscador-consultas.md` y `content/buscador-instrucciones.md`.
+El worker lee `data/prospectos.json` cada 10 minutos y carga a la base a los que tienen WhatsApp y no están en el No Llame ni dados de baja. Qué busca y cómo se edita en dos archivos de texto (ver §6): `agentes/buscador/consultas.md` y `agentes/buscador/instrucciones.md`.
 
 ## 4. Google Calendar + Gmail (Agenda)
 
@@ -82,20 +82,20 @@ Con `DNC_MODE=off` el sistema funciona igual, pero el hub muestra una advertenci
 
 Además, por la Ley 25.326 (datos personales) conviene inscribir la base de datos en la AAIP.
 
-## 6. Contenido de ventas (`content/*.md`)
+## 6. Instrucciones de los agentes (`agentes/`)
 
-Hoy son plantillas. Reemplazalas con tu contenido real:
+Cada agente tiene su carpeta en `agentes/<agente>/` (buscador, vendedor, analista, agenda, orquestador, gateway) con una `ficha.md` que lo describe y los archivos de instrucciones que usa. Hoy muchos son plantillas: reemplazalos con tu contenido real. Los más importantes:
 
 | Archivo | Qué contiene |
 |---|---|
-| `content/producto-crm.md` | Todo sobre tu CRM: funciones, precio, planes, preguntas frecuentes. Si algo no está acá, el agente te escala la pregunta. |
-| `content/manual-ventas.md` | Tus métodos y patrones de venta. |
-| `content/estilo.md` | Tu forma de escribir, explicada en detalle, con ejemplos de mensajes reales tuyos. |
-| `content/apertura.md` | El primer mensaje que se manda a cada psicólogo. |
-| `content/buscador-consultas.md` | Qué escribe el agente del Buscador en el buscador web, una consulta por línea, con `{ciudad}` y `{provincia}`. |
-| `content/buscador-instrucciones.md` | Las instrucciones que sigue el agente de Claude para buscar y anotar nombre, celular y email. |
+| `agentes/vendedor/producto.md` | Todo sobre tu CRM: funciones, precio, planes, preguntas frecuentes. Si algo no está acá, el agente te escala la pregunta. |
+| `agentes/vendedor/manual-ventas.md` | Tus métodos y patrones de venta. |
+| `agentes/vendedor/estilo.md` | Tu forma de escribir, explicada en detalle, con ejemplos de mensajes reales tuyos. |
+| `agentes/vendedor/apertura.md` | El primer mensaje que se manda a cada psicólogo. |
+| `agentes/buscador/consultas.md` | Qué escribe el agente del Buscador en el buscador web, una consulta por línea, con `{ciudad}` y `{provincia}`. |
+| `agentes/buscador/instrucciones.md` | Las instrucciones que sigue el agente de Claude para buscar y anotar nombre, celular y email. |
 
-Los cambios en los cuatro primeros se toman al reiniciar el worker: `docker compose restart worker`. Los dos del Buscador se releen en cada corrida, sin reiniciar.
+Se editan desde el hub, en **Agentes**, o directo en los archivos. Los agentes los releen en cada uso, sin reiniciar nada. Al guardar desde el hub, la versión anterior se copia a `agentes/<agente>/historial/`, así que siempre se puede volver atrás.
 
 ## 7. Elegir el servidor y dejar el hub online 24/7
 
@@ -112,6 +112,14 @@ docker compose up -d --build db worker hub
 ```
 
 El Buscador no va en el servidor: corre en tu Mac (§3). Si el worker está en otro equipo, copiá `data/prospectos.json` a la carpeta `data/` del servidor (por ejemplo con `rsync` cada hora) y traé de vuelta `data/bajas.json`.
+
+La carpeta `agentes/` está montada en el worker y en el hub con permiso de escritura (el hub guarda ahí las ediciones y el historial). En el servidor tiene que pertenecer al usuario 1000:
+
+```bash
+sudo chown -R 1000:1000 agentes
+```
+
+Si editás las instrucciones del Buscador en el hub del servidor, sumá `agentes/buscador/` al `rsync` hacia la Mac para que el Buscador use la versión nueva.
 
 ### Hub accesible desde internet (Cloudflare Tunnel, gratis)
 
@@ -152,7 +160,7 @@ Recordá que usar WhatsApp personal con automatización va contra los términos 
 - [ ] Claude Code logueado en la Mac + `npm run buscador` (y el `launchd` para que corra cada hora)
 - [ ] OAuth de Google + `npm run google:auth` → `GOOGLE_REFRESH_TOKEN`
 - [ ] `data/no_llame.csv` + `DNC_MODE=file`
-- [ ] `content/*.md` con tu contenido real
+- [ ] `agentes/` con las instrucciones reales de cada agente
 - [ ] Servidor elegido + `docker compose up -d --build db worker hub`
 - [ ] Cloudflare Tunnel con tu dominio
 - [ ] QR escaneado en `/sistema`

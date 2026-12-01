@@ -44,7 +44,7 @@ Es el que **llena el embudo**, y lo hace con **volumen**. Busca en la web como l
 Corre **en la Mac de Lauri, sin Docker y sin claves**: usa la sesión de Claude Code ya logueada. No necesita configuración de terceros.
 
 ### Función
-1. **Buscar:** `npm run buscador` lanza el agente de Claude con un navegador propio (Playwright MCP, perfil `browser_profile/`, nunca el Chrome de Lauri). Cada corrida trabaja una ciudad (`cities.ts`) con las consultas de `content/buscador-consultas.md` y sigue `content/buscador-instrucciones.md`. No entra a redes sociales, no completa formularios, no hace login ni resuelve CAPTCHAs.
+1. **Buscar:** `npm run buscador` lanza el agente de Claude con un navegador propio (Playwright MCP, perfil `browser_profile/`, nunca el Chrome de Lauri). Cada corrida trabaja una ciudad (`cities.ts`) con las consultas de `agentes/buscador/consultas.md` y sigue `agentes/buscador/instrucciones.md`. No entra a redes sociales, no completa formularios, no hace login ni resuelve CAPTCHAs.
 2. **Filtrar** lo que trae el agente, en este orden, y descartar al que:
    - por el nombre es un centro, instituto, equipo, fundación, clínica o asociación,
    - no tiene un celular válido,
@@ -61,7 +61,7 @@ Corre **en la Mac de Lauri, sin Docker y sin claves**: usa la sesión de Claude 
 
 ### Qué recibe
 - Las páginas que abre el navegador.
-- Las consultas y las instrucciones de `content/`.
+- Las consultas y las instrucciones de `agentes/buscador/`.
 - En la importación: la lista del Registro No Llame (`data/no_llame.csv`) y la lista de bajas.
 
 ### Qué entrega
@@ -145,11 +145,11 @@ Cuando Lauri contesta una escalación en el hub, el Vendedor la reescribe con el
 
 ### Qué recibe
 - La ficha del prospecto (del Buscador) y el historial del chat (del Gateway).
-- El conocimiento escrito por Lauri en `content/`:
+- El conocimiento escrito por Lauri en `agentes/vendedor/`:
 
   | Archivo | Para qué | Estado |
   |---|---|---|
-  | `producto-crm.md` | **Lo único** que puede afirmar sobre PsycoPy. | Plantilla, falta completarlo |
+  | `producto.md` | **Lo único** que puede afirmar sobre PsycoPy. | Plantilla, falta completarlo |
   | `manual-ventas.md` | Cómo abordar, qué preguntar, cómo manejar objeciones. | Plantilla |
   | `estilo.md` | Cómo escribe Lauri, con ejemplos. | Plantilla |
   | `apertura.md` | El primer mensaje. | Borrador |
@@ -172,7 +172,7 @@ Qué contestar, cuándo proponer una demo, cuándo mandar la prueba, cuándo alg
 
 ### Qué NO puede hacer
 - **Decir el precio** ($75.000 por mes es un dato interno).
-- Inventar precios, funciones o promesas que no estén en `producto-crm.md` o en las FAQ.
+- Inventar precios, funciones o promesas que no estén en `producto.md` o en las FAQ.
 - Presionar o insistir después de un "no".
 - Escribir en un chat traspasado a Lauri, o en uno donde Lauri escribió a mano.
 - Escribir fuera de horario.
@@ -181,8 +181,8 @@ Qué contestar, cuándo proponer una demo, cuándo mandar la prueba, cuándo alg
 - Cobrar o cerrar la venta.
 
 ### Estado
-✅ Abrir, conversar, demo, seguimiento inicial, escalaciones, FAQ y traspaso básico.
-🟡 Objetivo "prueba gratis", acción `enviar_prueba`, estado `en_prueba`, política de precio, check-in del día 7, traspaso al terminar la prueba y resumen completo.
+✅ Abrir, conversar, demo, seguimiento inicial, escalaciones, FAQ, traspaso básico y objetivo "prueba gratis" (en los prompts).
+🟡 Acción `enviar_prueba`, estado `en_prueba`, política de precio, check-in del día 7, traspaso al terminar la prueba y resumen completo.
 
 ---
 
@@ -241,7 +241,7 @@ Los **lunes**, desde las 8:00, una vez por semana. Lo despierta el Orquestador.
 Las estadísticas de cada apertura (contactados, respondieron, avanzaron), las objeciones acumuladas por el Vendedor, el manual actual y el estilo de Lauri.
 
 ### Qué entrega
-**Propuestas** en `/mejoras`, cada una con un resumen, la evidencia y el contenido nuevo. Si Lauri aprueba, el cambio se aplica y el manual queda **versionado** (se puede volver atrás).
+**Propuestas** en `/mejoras`, cada una con un resumen, la evidencia y el contenido nuevo. Si Lauri aprueba, el cambio se aplica y el manual queda **versionado** en `agentes/vendedor/historial/` (se puede volver atrás).
 
 ### Con quién se comunica
 - **Orquestador:** lo despierta.
@@ -459,7 +459,7 @@ Lauri **supervisa, no opera**. Hace cuatro cosas:
 1. Responde las escalaciones (cada respuesta queda como FAQ).
 2. Cierra las ventas que le traspasan.
 3. Aprueba o rechaza las mejoras del Analista.
-4. Mantiene actualizado `content/`.
+4. Mantiene actualizado `agentes/`.
 
 Se entera de todo por dos canales: el **hub** y su **WhatsApp ("Mensaje a mí mismo")**.
 Avisos: ❓ pregunta · ✅ listo para cerrar · ⚠️ sospecha de bot · 📅 reunión · ⛔ pausa por bajas · ⚠️ falla repetida.
@@ -492,7 +492,7 @@ Como la prueba dura hasta 2 semanas, quien empieza a probar después del día ~1
 
 | # | Cambio | Pieza |
 |---|---|---|
-| 1 | Objetivo "prueba gratis" en vez de "vender" | Vendedor |
+| 1 | ✅ Objetivo "prueba gratis" en vez de "vender" (hecho en los prompts) | Vendedor |
 | 2 | Acción `enviar_prueba` + link de registro | Vendedor |
 | 3 | Estado `en_prueba` (también en el hub) | Base de datos, hub |
 | 4 | No decir el precio y escalar si insiste | Vendedor |
@@ -500,7 +500,7 @@ Como la prueba dura hasta 2 semanas, quien empieza a probar después del día ~1
 | 6 | Traspaso al terminar la prueba | Vendedor / Orquestador |
 | 7 | Resumen completo de traspaso | Vendedor |
 | 8 | `TRIAL_DAYS` configurable (14 por defecto) | Configuración |
-| 9 | Completar `content/*.md` con el contenido real | Lauri |
+| 9 | Completar `agentes/*` con el contenido real | Lauri |
 
 ## 8. Sugerencias
 
@@ -518,7 +518,7 @@ Como la prueba dura hasta 2 semanas, quien empieza a probar después del día ~1
 | Modelos gratuitos caídos o con límites | Respaldo en cadena y reintentos. |
 | Los proveedores gratuitos usan los datos para entrenar | Asumido. Se migra a modelos pagos editando `.env`. |
 | El prospecto descubre que habla con un bot | Traspaso inmediato a Lauri. |
-| Respuestas inventadas | Prohibición explícita y escalación. Depende de que `producto-crm.md` esté completo. |
+| Respuestas inventadas | Prohibición explícita y escalación. Depende de que `producto.md` esté completo. |
 | No llegar a la meta en 30 días | Ver §6 y §8. |
 
 ## 10. Decisiones tomadas al escribir este documento (revisar)

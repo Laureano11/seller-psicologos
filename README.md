@@ -15,8 +15,8 @@ El **Buscador** corre aparte, en tu Mac y sin Docker: un agente de Claude busca 
 
 ## Pasos
 
-### 1) Completar `content/*.md`
-Editá `apertura.md`, `estilo.md`, `manual-ventas.md` y `producto-crm.md` con tu producto, tu estilo de escritura y el manual de ventas. Es lo que usan los agentes.
+### 1) Completar las instrucciones de los agentes (`agentes/`)
+Cada agente tiene su carpeta en `agentes/<agente>/` con una `ficha.md` y sus archivos de instrucciones. Completá los del Vendedor (`producto.md`, `estilo.md`, `manual-ventas.md`, `apertura.md`) con tu producto, tu estilo de escritura y el manual de ventas. Podés editarlos desde el hub, en **Agentes**, o directo en los archivos; los agentes los leen en cada uso.
 
 ### 2) API keys gratuitas (Gemini y Groq)
 - Gemini: https://aistudio.google.com/apikey -> `GOOGLE_GENERATIVE_AI_API_KEY`
