@@ -9,3 +9,6 @@ browser_profile/
 browser_profile_prueba/
 .playwright-mcp/
 agentes/*/historial/
+
+# Datos personales locales
+datos_personales.cfg
